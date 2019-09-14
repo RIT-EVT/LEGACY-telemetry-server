@@ -1,26 +1,30 @@
 """
-Hanles execution of all commands related to the real time telemetry data collection.
+Hanles execution of all commands related to the real time telemetry data
+collection.
 
 Commands
 --------
 generate_models:
-    Converts protocol buffers to python classes in the model folder. Will replace the
+    Converts protocol buffers to python classes in the model folder. Will
+    replace the
     existing model files
 """
 import os
 import argparse
 import subprocess
+import telemetry.overseer.run as overseer
 
 # The directory of this program
-CURRENT_FILE_DIR_LOCATION = os.path.abspath(os.path.dirname(__file__))
+_CURRENT_FILE_DIR_LOCATION = os.path.abspath(os.path.dirname(__file__))
 # The location of the python models
-MODEL_FOLDER_LOCATION = os.path.join(CURRENT_FILE_DIR_LOCATION, 'telemetry/common/model')
+_MODEL_FOLDER_LOCATION = os.path.join(
+    _CURRENT_FILE_DIR_LOCATION, 'telemetry/common/model/messages')
 # The location where the protobuf messages  are
-PROTOBUF_FOLDER_LOCATION = os.path.join(CURRENT_FILE_DIR_LOCATION, 'protobuf')
+_PROTOBUF_FOLDER_LOCATION = os.path.join(_CURRENT_FILE_DIR_LOCATION, 'protobuf')
 # The command used to generate the models
-PROTOC_COMMAND_TEMPLATE = 'protoc --proto_path={} --python_out={} {}'
+_PROTOC_COMMAND_TEMPLATE = 'protoc --proto_path={} --python_out={} {}'
 # The commands that this run script can execute
-COMMANDS = ['generate_models']
+_COMMANDS = ['generate_models', 'overseer']
 
 
 def clear_folder(folder_path: str) -> None:
@@ -40,11 +44,11 @@ def generate_models():
     Handles generating the protocol buffers from the messages and replaces the existing
     models.
     """
-    clear_folder(MODEL_FOLDER_LOCATION)
+    clear_folder(_MODEL_FOLDER_LOCATION)
     # Generate the models into the model folder
-    protoc_command = PROTOC_COMMAND_TEMPLATE.format(
-        PROTOBUF_FOLDER_LOCATION, MODEL_FOLDER_LOCATION,
-        os.path.join(PROTOBUF_FOLDER_LOCATION, '*.proto'))
+    protoc_command = _PROTOC_COMMAND_TEMPLATE.format(
+        _PROTOBUF_FOLDER_LOCATION, _MODEL_FOLDER_LOCATION,
+        os.path.join(_PROTOBUF_FOLDER_LOCATION, '*.proto'))
     subprocess.call(protoc_command, shell=True)
 
 
@@ -53,9 +57,13 @@ if __name__ == '__main__':
     parser.add_argument(
         'command', type=str, action='store', help='''
         The specific command to execute on the telemetry, commands include generate_models
-        ''', choices=COMMANDS)
+        ''', choices=_COMMANDS)
 
     args = parser.parse_args()
 
-    if(args.command == COMMANDS[0]):
+    # Generate models
+    if(args.command == _COMMANDS[0]):
         generate_models()
+    # Run overseer
+    elif(args.command == _COMMANDS[1]):
+        overseer.begin_overseer()
