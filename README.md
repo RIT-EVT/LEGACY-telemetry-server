@@ -94,10 +94,12 @@ Configuration for the information on the MQTT broker is set in
 2. Starting Mosquitto Broker
 
     On Mac
+
     ```
     /usr/local/sbin/mosquitto -c /usr/local/etc/mosquitto/mosquitto.conf
     ```
     On Linux
+
     ```
     mosquitto -v
     ```
