@@ -25,6 +25,6 @@ class MQTTSender:
 
         data (str): The information stored in a protobuf to send over MQTT.
         """
-        raw_data = data.SerializeToString()
+        raw_data = str(data.SerializeToString())
         topic = self.topic_relation[data.__class__.__name__]
         self.client.publish(topic, raw_data)
