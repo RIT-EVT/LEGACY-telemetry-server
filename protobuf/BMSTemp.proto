@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+/**
+ * Represents the data read from the BMS including data from each slave.
+ * @param num_slaves The number of slaves the BMS has
+ * @param slaves The slaves managed by the BMS
+ */
+message BMSTemp {
+    uint32 num_slaves = 1;
+    repeated LTC6811 slaves = 2;
+}
+
+/**
+ * Represents a single LTC6811 device.
+ * @param num_cells The number of cells the LTC6811 is managing
+ * @param cell_voltages The cell voltages read from CV register groups
+ * @param aux_voltages The cell voltages read from GPIO from register groups A and B
+ */
+message LTC6811 {
+    uint32 num_cells = 1;
+    repeated uint32 cell_voltages = 2;
+    repeated uint32 aux_voltages = 3;
+}
