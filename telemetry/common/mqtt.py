@@ -58,7 +58,7 @@ class MQTTReceiver:
 
         self.client.on_message = on_message
 
-    def subscribe(self, topic: str, call_back: function):
+    def subscribe(self, topic: str, call_back):
         """
         Subscribe to a specific topic on which each time a message is received the
         call_back function is called

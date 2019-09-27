@@ -8,7 +8,9 @@ from configparser import ConfigParser
 import paho.mqtt.client as paho
 import telemetry.common.mqtt as mqtt
 from telemetry.common.model.messages.BMSTemp_pb2 import BMSTemp, LTC6811
+from telemetry.common.model.messages.ConnectionState_pb2 import ConnectionState, State
 from time import sleep
+import time
 
 
 def begin_overseer():
@@ -35,8 +37,15 @@ def begin_overseer():
     # Create MQTT Sender
     mqtt_sender = mqtt.MQTTSender(mqtt_client, topic_relation)
 
+    # Send connection message
+    connection_state = ConnectionState()
+    connection_state.state = State.CONNECTED
+    connection_state.timestamp = int(time.time())
+    mqtt_sender.send(connection_state)
+
     # Test loop, send random temp data over MQTT
-    while True:
+
+    for i in range(0, 10):
         # Create test data
         ltc8611_slaves = []
         for i in range(0, 9):
@@ -52,3 +61,8 @@ def begin_overseer():
         # Send test data
         mqtt_sender.send(bms_temp)
         sleep(2)
+
+    # Send disconnect message
+    connection_state.state = State.DISCONNECTED
+    connection_state.timestamp = int(time.time())
+    mqtt_sender.send(connection_state)

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+/**
+ * Represents the connectivity state between the motorcycle and the webserver. Included
+ * is the state either connected or disconnected as well as the time at which the state
+ * was updated.
+ * @param state The state of the connectivity either connected or diconnected
+ * @param timestamp The time when the state has changed
+ */
+ message ConnectionState {
+    State state = 1;
+    int64 timestamp = 2;
+ }
+
+ /**
+  * The two possible states in which the motorcycle can be  with the webserver, either
+  * connected or disconnected.
+  */
+  enum State {
+      CONNECTED = 0;
+      DISCONNECTED = 1;
+  }
