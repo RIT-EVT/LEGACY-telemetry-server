@@ -44,7 +44,6 @@ def begin_overseer():
     mqtt_sender.send(connection_state)
 
     # Test loop, send random temp data over MQTT
-
     for i in range(0, 10):
         # Create test data
         ltc8611_slaves = []
@@ -60,6 +59,11 @@ def begin_overseer():
 
         # Send test data
         mqtt_sender.send(bms_temp)
+
+        # Resend connection state
+        connection_state.timestamp = int(time.time())
+        mqtt_sender.send(connection_state)
+
         sleep(2)
 
     # Send disconnect message
