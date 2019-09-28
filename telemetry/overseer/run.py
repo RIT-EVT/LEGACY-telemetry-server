@@ -43,7 +43,7 @@ def begin_overseer():
     connection_state.state = State.CONNECTED
     connection_state.timestamp = int(time.time())
     mqtt_sender.send(connection_state)
-    
+
     # Create receiver for testing
     bms_temp_handler = handlers.BMSTempHandler(topic_relation['BMSTemp'])
     mqtt_receiver = mqtt.MQTTReceiver(mqtt_client)
@@ -52,7 +52,7 @@ def begin_overseer():
     mqtt_client.loop_start()
 
     # Test loop, send random temp data over MQTT
-    for i in range(0, 10):
+    for i in range(0, 3):
         # Create test data
         ltc8611_slaves = []
         for i in range(0, 9):

@@ -1,4 +1,5 @@
 from telemetry.common.model.messages.BMSTemp_pb2 import BMSTemp
+from telemetry.common.model.messages.ConnectionState_pb2 import ConnectionState, State
 from abc import ABC, abstractclassmethod
 
 
@@ -48,3 +49,27 @@ class BMSTempHandler (TopicHandler):
         bms_temp = BMSTemp()
         bms_temp.ParseFromString(raw_data)
         print(bms_temp.slaves[0].num_cells)
+
+
+class ConnectionHandler (TopicHandler):
+    def __init__(self, topic: str):
+        """
+        Handles keeping track of the connection state of the overseer. Ensures that the
+        overseer has not timedout and is still sending information. Keeps reading the
+        connection state checking for the time from the last connection status or a
+        disconnect message.
+
+        topic (str): The MQTT topic that the connection status is updated on
+        is_connected (bool): State of connection to the overseer
+        """
+        super(ConnectionHandler, self).__init__(topic)
+
+    def on_message(self, topic: str, raw_data: str):
+        """
+        When the message is received, the connection status is checked as well as the
+        timeout state
+        """
+        connection_state = ConnectionState()
+        connection_state.ParseFromString(raw_data)
+        is_connected = connection_state.state == State.CONNECTED
+        print(is_connected)
