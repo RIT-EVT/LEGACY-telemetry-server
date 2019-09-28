@@ -6,7 +6,8 @@ import os
 import json
 from configparser import ConfigParser
 import paho.mqtt.client as paho
-import telemetry.common.mqtt as mqtt
+import telemetry.common.mqtt.mqtt as mqtt
+import telemetry.common.mqtt.handlers as handlers
 from telemetry.common.model.messages.BMSTemp_pb2 import BMSTemp, LTC6811
 from telemetry.common.model.messages.ConnectionState_pb2 import ConnectionState, State
 from time import sleep
@@ -42,6 +43,13 @@ def begin_overseer():
     connection_state.state = State.CONNECTED
     connection_state.timestamp = int(time.time())
     mqtt_sender.send(connection_state)
+    
+    # Create receiver for testing
+    bms_temp_handler = handlers.BMSTempHandler(topic_relation['BMSTemp'])
+    mqtt_receiver = mqtt.MQTTReceiver(mqtt_client)
+    mqtt_receiver.subscribe(bms_temp_handler)
+
+    mqtt_client.loop_start()
 
     # Test loop, send random temp data over MQTT
     for i in range(0, 10):
