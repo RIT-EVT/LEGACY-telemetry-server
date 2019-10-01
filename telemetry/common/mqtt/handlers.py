@@ -63,6 +63,7 @@ class ConnectionHandler (TopicHandler):
         is_connected (bool): State of connection to the overseer
         """
         super(ConnectionHandler, self).__init__(topic)
+        self.is_connected = False
 
     def on_message(self, topic: str, raw_data: str):
         """
@@ -71,5 +72,5 @@ class ConnectionHandler (TopicHandler):
         """
         connection_state = ConnectionState()
         connection_state.ParseFromString(raw_data)
-        is_connected = connection_state.state == State.CONNECTED
+        self.is_connected = connection_state.state == State.CONNECTED
         print(is_connected)
