@@ -19,6 +19,7 @@ motorcycle to the webserver for data analysis.
 |------|---------|
 | Bike Data | Any data that is collected from the motorcycle from the overseer |
 | GUB | Gateway Utility Board |
+| MQTT | Communication protocol used for communication between overseer and webserver |
 | MVP | Minimum Viable Product |
 | Overseer | Telemetry Server component running on Raspberry Pi on motorcycle |
 | Web Server | Cloud based component of Telemetry Server |
@@ -67,9 +68,48 @@ any data that is being collected from the motorcycle. The `Overseer` then sends 
 
 ## Architecture and Design
 
-## Common
+The architecture of the software mirrors the physical aspects of the project. Below are is
+the outline for the physical outline of the project including the general flow of data
+from motorcycle to database.
+
+![Data Flow](resources/data_flow.png)
+
+The `overseer` package contains all code that is running on the raspberry pi, code for
+communication is used throughout the application so is part of a `common` package. The
+`webserver` package contains all the code that is running on the server.
+
+### Common
 
 Contained in common is source which is shared between the Overseer and the Webserver.
 Anything shared in terms of functionality or modeling is contained within the common
 section.
 
+#### Model
+
+Within common is `model` which contains model object that are needed in both the webserver
+and the overseer. This includes the protobuf messages which are sent over MQTT between
+the webserver and the overseer.
+
+#### MQTT
+
+The MQTT package contains the logic for interacting with MQTT for both the overseer and
+the webserver. This includes the functionality to send data over MQTT as well as the 
+functionality to receive data over MQTT.
+
+All payloads sent over MQTT are protobuf messages. In the `protobuf` folder are all of the
+messages that can be sent over MQTT. In `config/message_topics.json` is a mapping between
+the name of the message and the MQTT topic that the data is sent over.
+
+##### Using the MQTT Sender
+
+The sender works by taking in a protobuf message and sending the message over MQTT to the
+topic that the message is related to as defined in `config/message_topics.json`. The
+payload is the serialized version of the protobuf message.
+
+##### Using the MQTT Receiver
+
+The receiver contains a mapping between topics and `TopicHandler`'s. Each `TopicHandler`
+has the ability to take in the serialized version of a protobuf message then does
+additional functionality depending on the handler.
+
+New `TopicHandlers` are used by extending the generic `TopicHandler` in the MQTT module.
