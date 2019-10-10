@@ -4,6 +4,7 @@ of a model over MQTT to a specific topic that can then be re-read
 """
 from google.protobuf.message import Message
 import paho.mqtt.client as paho
+from telemetry.common.mqtt.handlers import TopicHandler
 from typing import Dict
 
 
@@ -25,7 +26,7 @@ class MQTTSender:
 
         data (str): The information stored in a protobuf to send over MQTT.
         """
-        raw_data = str(data.SerializeToString())
+        raw_data = data.SerializeToString()
         topic = self.topic_relation[data.__class__.__name__]
         self.client.publish(topic, raw_data)
 
@@ -40,7 +41,6 @@ class MQTTReceiver:
         topic_relation (Dict[str, str]): The mapping between message name and topic
         """
         self.client = client
-        self.topic_relation = topic_relation
         self.call_backs = dict()
 
         def on_message(client: paho.Client, userdata, message: paho.MQTTMessage):
@@ -58,13 +58,13 @@ class MQTTReceiver:
 
         self.client.on_message = on_message
 
-    def subscribe(self, topic: str, call_back: function):
+    def subscribe(self, topic_handler: TopicHandler):
         """
         Subscribe to a specific topic on which each time a message is received the
         call_back function is called
 
-        topic (str): The topic to subscribe to
-        call_back (function): The function to call after the MQTT message is received
+        topic_handler (TopicHandler): The handler that contains a method that will be
+            called each time the associated topic is published to
         """
-        self.client.subscribe(topic)
-        self.call_backs[topic] = call_back
+        self.client.subscribe(topic_handler.topic)
+        self.call_backs[topic_handler.topic] = topic_handler.on_message

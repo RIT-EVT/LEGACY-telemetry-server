@@ -1,3 +1,4 @@
 {
-    "BMSTemp" : "/rev2/bms/temp"
+    "BMSTemp" : "/rev2/bms/temp",
+    "ConnectionState" : "/rev2/connection/state"
 }
